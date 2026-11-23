@@ -13,7 +13,7 @@ try {
     New-Item -ItemType Directory -Force -Path $stage | Out-Null
     Invoke-WebRequest -Uri $url -OutFile $zip
     Expand-Archive -LiteralPath $zip -DestinationPath $stage -Force
-    foreach ($required in @('ClinSide-Windows.bat','server.py','phrases.html')) {
+    foreach ($required in @('ClinSide.bat','ClinSideHotkey.exe','ClinSideHotkey.ahk','server.py','phrases.html','inpatients.html','shortcuts.html')) {
         if (-not (Test-Path -LiteralPath (Join-Path $stage $required))) { throw ('Downloaded package is incomplete: ' + $required) }
     }
     $backupRoot = Join-Path (Split-Path -Parent $app) 'ClinSide_Backup'
@@ -39,7 +39,7 @@ try {
     }
     Write-Host 'Updated from ClinSide_public.'
     Write-Host ('Code backup: ' + $backup)
-    Write-Host 'data, backups, runtime and updater files were preserved.'
+    Write-Host 'data, backups, runtime and updater files were preserved. ClinSideHotkey.exe and ClinSideHotkey.ahk were updated.'
 } catch {
     Write-Host ('UPDATE FAILED: ' + $_.Exception.Message)
     if ($backup) { Write-Host ('Backup (if created): ' + $backup) }

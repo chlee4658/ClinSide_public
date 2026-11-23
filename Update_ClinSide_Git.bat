@@ -13,7 +13,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Update_ClinSide_Gi
 set "RESULT=%ERRORLEVEL%"
 if not "%RESULT%"=="0" goto :failed
 echo.
-echo Update complete. Start ClinSide-Windows.bat.
+echo Update complete. Start ClinSide.bat.
 goto :end
 
 :cancel
