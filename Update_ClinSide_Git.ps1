@@ -13,7 +13,7 @@ try {
     New-Item -ItemType Directory -Force -Path $stage | Out-Null
     Invoke-WebRequest -Uri $url -OutFile $zip
     Expand-Archive -LiteralPath $zip -DestinationPath $stage -Force
-    foreach ($required in @('ClinSide.bat','ClinSideHotkey.exe','ClinSideHotkey.ahk','server.py','phrases.html','inpatients.html','shortcuts.html')) {
+    foreach ($required in @('ClinSide.bat','ClinSideHotkey.exe','ClinSideHotkey.ahk','server.py','phrases.html','shortcuts.html','companion.js')) {
         if (-not (Test-Path -LiteralPath (Join-Path $stage $required))) { throw ('Downloaded package is incomplete: ' + $required) }
     }
     $backupRoot = Join-Path (Split-Path -Parent $app) 'ClinSide_Backup'
@@ -29,6 +29,12 @@ try {
     $syncArgs = @($stage, $app, '/E', '/R:1', '/W:1', '/XD') + @($excluded | ForEach-Object { Join-Path $stage $_ }) + @('/XF','Update_ClinSide_Git.bat','Update_ClinSide_Git.ps1')
     & robocopy @syncArgs | Out-Null
     if ($LASTEXITCODE -ge 8) { throw 'File copy failed. Restore files from the backup.' }
+
+    # A previous public package may have included the inpatient roster UI.
+    # Remove only this obsolete shipped code; NEVER remove data or backups.
+    if (-not (Test-Path -LiteralPath (Join-Path $stage 'inpatients.html'))) {
+        Remove-Item -LiteralPath (Join-Path $app 'inpatients.html') -Force -ErrorAction SilentlyContinue
+    }
 
     $backups = @(Get-ChildItem -LiteralPath $backupRoot -Directory | Where-Object {
         $_.Name -match '^ClinSide-before-(dev-)?update-\d{8}-\d{6}(-[0-9a-f]{6})?$'
