@@ -13,14 +13,14 @@ try {
     New-Item -ItemType Directory -Force -Path $stage | Out-Null
     Invoke-WebRequest -Uri $url -OutFile $zip
     Expand-Archive -LiteralPath $zip -DestinationPath $stage -Force
-    foreach ($required in @('ClinSide.bat','ClinSideHotkey.exe','ClinSideHotkey.ahk','server.py','phrases.html','shortcuts.html','companion.js')) {
+    foreach ($required in @('ClinSide.bat','ClinSideHotkey.exe','ClinSideHotkey.ahk','server.py','phrases.html','shortcuts.html','companion.js','inpatients.html','tools/ocr_sidecar.py','tools/paddle_roster.py','Prepare_PaddleOCR_Dev.bat')) {
         if (-not (Test-Path -LiteralPath (Join-Path $stage $required))) { throw ('Downloaded package is incomplete: ' + $required) }
     }
     $backupRoot = Join-Path (Split-Path -Parent $app) 'ClinSide_Backup'
     New-Item -ItemType Directory -Force -Path $backupRoot | Out-Null
     $backup = Join-Path $backupRoot ('ClinSide-before-update-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0,6))
     New-Item -ItemType Directory -Force -Path $backup | Out-Null
-    $excluded = @('data','backups','runtime','.git')
+    $excluded = @('data','backups','runtime','PaddleOCR','.git')
     Write-Host '[1/2] Backing up current code...'
     $copyArgs = @($app, $backup, '/E', '/R:1', '/W:1', '/XD') + @($excluded | ForEach-Object { Join-Path $app $_ }) + @('/XF','*.zip')
     & robocopy @copyArgs | Out-Null
@@ -45,7 +45,7 @@ try {
     }
     Write-Host 'Updated from ClinSide_public.'
     Write-Host ('Code backup: ' + $backup)
-    Write-Host 'data, backups, runtime and updater files were preserved. ClinSideHotkey.exe and ClinSideHotkey.ahk were updated.'
+    Write-Host 'data, backups, runtime, PaddleOCR and updater files were preserved. ClinSideHotkey.exe and ClinSideHotkey.ahk were updated.'
 } catch {
     Write-Host ('UPDATE FAILED: ' + $_.Exception.Message)
     if ($backup) { Write-Host ('Backup (if created): ' + $backup) }
