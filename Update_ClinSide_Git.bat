@@ -5,7 +5,12 @@ title ClinSide Update
 set "APP_DIR=%~dp0"
 
 echo ClinSide will be updated from the latest Windows release.
-echo Close ClinSide and stop its local server before continuing.
+if /I "%CLINSIDE_UPDATE_FROM_APP%"=="1" (
+    echo Closing ClinSide before updating...
+    timeout /t 5 /nobreak >nul
+) else (
+    echo Close ClinSide and stop its local server before continuing.
+)
 choice /C YN /M "Continue with update"
 if errorlevel 2 goto :cancel
 

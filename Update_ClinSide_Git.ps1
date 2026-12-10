@@ -13,7 +13,7 @@ try {
     New-Item -ItemType Directory -Force -Path $stage | Out-Null
     Invoke-WebRequest -Uri $url -OutFile $zip
     Expand-Archive -LiteralPath $zip -DestinationPath $stage -Force
-    foreach ($required in @('ClinSide.bat','ClinSideHotkey.exe','ClinSideHotkey.ahk','server.py','phrases.html','shortcuts.html','companion.js','inpatients.html','tools/ocr_sidecar.py','tools/paddle_roster.py','Prepare_PaddleOCR_Dev.bat')) {
+    foreach ($required in @('ClinSide.bat','ClinSideHotkey.exe','ClinSideHotkey.ahk','server.py','update_notification.py','release-info.json','phrases.html','shortcuts.html','companion.js','inpatients.html','tools/ocr_sidecar.py','tools/paddle_roster.py','Prepare_PaddleOCR_Dev.bat')) {
         if (-not (Test-Path -LiteralPath (Join-Path $stage $required))) { throw ('Downloaded package is incomplete: ' + $required) }
     }
     $backupRoot = Join-Path (Split-Path -Parent $app) 'ClinSide_Backup'
